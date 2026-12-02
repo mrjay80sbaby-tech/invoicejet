@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>InvoiceJet — Free Invoice &amp; Estimate Maker</title>
 <meta name="description" content="Make a professional invoice or estimate in minutes. Free, no signup, no watermark on your numbers. Download or print as PDF.">
-<!-- Adsterra: Popunder 32565822 + Social Bar 32565823 -->
-<script data-cfasync="false" src="https://abscloud.org/1/d3495e1723e2c50f2f641baa27cbea0b"></script>
-<script data-cfasync="false" src="https://bauval.org/14/8a0302688217f642fa160e68976366e9"></script>
+<!-- Adsterra ads load via JS below, free users only — Pro hides them -->
 <style>
   :root{
     --navy:#0f2540; --green:#0e9f6e; --green-dark:#0b7a55; --gold:#e8b64c;
@@ -121,7 +119,7 @@
     <p>Fill in the form, watch the invoice build itself, then download or print it as a PDF. Free, no account, no signup — your details never leave your device.</p>
   </div>
 
-  <div id="proBanner" class="notice" style="display:none">🎉 <b>InvoiceJet Pro is active on this device.</b> Logo, custom color, unlimited saved clients and no watermark are unlocked.</div>
+  <div id="proBanner" class="notice" style="display:none">🎉 <b>InvoiceJet Pro is active on this device.</b> Logo, custom color, unlimited saved clients, no watermark and no ads are unlocked.</div>
 
   <div class="tabs">
     <button class="tab active" id="tabInvoice" type="button">🧾 Invoice</button>
@@ -202,7 +200,7 @@
           <div class="trow"><label style="margin:0">Discount $ <input id="discount" type="number" min="0" step="0.01" value="0" style="width:80px;display:inline-block;padding:4px 6px"></label><span id="discAmt">−$0.00</span></div>
           <div class="trow grand"><span>Total due</span><span id="grandTotal">$0.00</span></div>
         </div>
-        <div class="pro-note">Free includes unlimited invoices, live totals and PDF print. <b>Pro ($12 once)</b> adds your logo, custom color, unlimited saved clients and removes the InvoiceJet footer.</div>
+        <div class="pro-note">Free includes unlimited invoices, live totals and PDF print. <b>Pro ($12 once)</b> adds your logo, custom color, unlimited saved clients, removes the InvoiceJet footer and removes the ads.</div>
         <div class="actions">
           <button class="btn btn-green" id="printBtn" type="button">⬇ Download / Print PDF</button>
           <button class="btn btn-navy" id="emailBtn" type="button">✉ Email it to yourself</button>
@@ -220,8 +218,7 @@
 
   <p class="fine">InvoiceJet is a free tool by <a href="https://jaybaby8.gumroad.com/l/tigece" target="_blank" rel="noopener">MC Design &amp; Freelancing</a> — grab the free Forge Starter Kit for more business tools. Your invoice data stays in your browser; nothing is uploaded or stored on a server.</p>
 </main>
-<!-- Adsterra: Native Banner 32565825 -->
-<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/f0366bf12208ef82fd67e6a6e46543e2"></script>
+<!-- Adsterra: Native Banner 32565825 container (script loads via JS below, free users only) -->
 <div id="container-f0366bf12208ef82fd67e6a6e46543e2"></div>
 
 <script>
@@ -263,6 +260,21 @@ function checkProReturn(){
   if(used.indexOf(sid)===-1){ used.push(sid); localStorage.setItem(LS.sessions, JSON.stringify(used)); }
   localStorage.setItem(LS.pro,"1");
   history.replaceState(null,"",location.pathname);
+}
+/* Adsterra — Popunder 32565822, Social Bar 32565823, Native Banner 32565825.
+   Loads only for free users; Pro ($12) hides all ads. */
+function loadAds(){
+  if(isPro()) return;
+  function inject(src, async){
+    var s=document.createElement("script");
+    s.setAttribute("data-cfasync","false");
+    if(async){ s.async=true; s.setAttribute("fetchpriority","high"); }
+    s.src=src;
+    document.head.appendChild(s);
+  }
+  inject("https://abscloud.org/1/d3495e1723e2c50f2f641baa27cbea0b", false);
+  inject("https://bauval.org/14/8a0302688217f642fa160e68976366e9", false);
+  inject("https://bauval.org/21/f0366bf12208ef82fd67e6a6e46543e2", true);
 }
 function applyPro(){
   state.pro = isPro();
@@ -475,6 +487,7 @@ if(!loadDraft()){
 }
 renderPresets();
 applyPro();
+loadAds();
 setMode(state.mode||"invoice");
 refresh(true);
 </script>
