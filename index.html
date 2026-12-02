@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InvoiceJet — Free Invoice &amp; Estimate Maker</title>
+<meta name="description" content="Make a professional invoice or estimate in minutes. Free, no signup, no watermark on your numbers. Download or print as PDF.">
+<style>
+  :root{
+    --navy:#0f2540; --green:#0e9f6e; --green-dark:#0b7a55; --gold:#e8b64c;
+    --ink:#1a2433; --muted:#5b6b7f; --line:#dbe3ec; --bg:#f2f5f8; --card:#ffffff;
+    --danger:#c0392b; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  header{background:var(--navy);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:10}
+  .head{max-width:1060px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .logo{font-size:24px;font-weight:800;letter-spacing:-.5px}
+  .logo span{color:var(--gold)}
+  .tag{font-size:13px;color:#bcd0e4}
+  .head .spacer{flex:1}
+  .pill{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:#12395e;color:#cfe3f5;border:1px solid #2a5278}
+  .pill.pro{background:var(--gold);color:#231a05;border-color:var(--gold)}
+  main{max-width:1060px;margin:0 auto;padding:16px 16px 60px}
+  .hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+  .hero h1{margin:0 0 6px;font-size:24px;line-height:1.2}
+  .hero p{margin:0;color:var(--muted);font-size:15px}
+  .tabs{display:flex;gap:8px;margin:14px 0}
+  .tab{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:16px;font-weight:700;cursor:pointer;color:var(--muted)}
+  .tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:900px){.grid{grid-template-columns:1fr 1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .card h2{margin:0 0 12px;font-size:17px}
+  label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+  input,select,textarea{width:100%;padding:10px 11px;font-size:15px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-family:inherit}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--green);border-color:var(--green)}
+  textarea{min-height:64px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+  .items-head,.item{display:grid;grid-template-columns:2fr 64px 84px 92px 30px;gap:6px;align-items:center}
+  .items-head{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+  .item{margin-bottom:6px}
+  .item input{padding:8px}
+  .amt{font-weight:700;text-align:right;font-size:14px}
+  .icon-btn{border:1px solid var(--line);background:#fff;border-radius:8px;font-size:16px;cursor:pointer;height:38px}
+  .btn{display:inline-block;border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none}
+  .btn-green{background:var(--green);color:#fff}
+  .btn-green:hover{background:var(--green-dark)}
+  .btn-navy{background:var(--navy);color:#fff}
+  .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .btn-gold{background:var(--gold);color:#231a05}
+  .btn-block{width:100%;margin-top:10px}
+  .btn-sm{padding:8px 12px;font-size:13px}
+  .totals{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  .totals .trow{display:flex;justify-content:space-between;padding:3px 0;font-size:15px}
+  .totals .grand{font-size:19px;font-weight:800;border-top:2px solid var(--ink);margin-top:6px;padding-top:8px}
+  .presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .preset{border:1px solid var(--line);background:#f7fafc;border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer}
+  .preset:hover{border-color:var(--green);color:var(--green-dark)}
+  .pro-note{background:#fff8e1;border:1px solid #f0d48a;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}
+  .pro-note b{color:#7a5b00}
+  .locked{opacity:.55}
+  .badge-pro{display:inline-block;background:var(--gold);color:#231a05;font-size:11px;font-weight:800;border-radius:5px;padding:2px 6px;vertical-align:middle;margin-left:6px}
+  .saved-clients{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{border:1px solid var(--line);background:#eef4f0;border-radius:999px;padding:5px 10px;font-size:13px;cursor:pointer}
+  /* Invoice preview */
+  .preview-wrap{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:0;overflow:hidden}
+  .invoice{padding:28px 26px;font-size:14px}
+  .inv-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+  .inv-logo{max-width:180px;max-height:64px}
+  .inv-title{font-size:28px;font-weight:800;letter-spacing:1px;color:var(--navy);text-align:right}
+  .inv-num{color:var(--muted);text-align:right;font-size:13px}
+  .inv-parties{display:flex;justify-content:space-between;gap:16px;margin:22px 0;flex-wrap:wrap}
+  .inv-parties h4{margin:0 0 4px;font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+  .inv-table{width:100%;border-collapse:collapse;margin:10px 0}
+  .inv-table th{background:var(--navy);color:#fff;text-align:left;padding:9px 10px;font-size:13px}
+  .inv-table th.r,.inv-table td.r{text-align:right}
+  .inv-table td{padding:9px 10px;border-bottom:1px solid var(--line)}
+  .inv-totals{margin-left:auto;width:250px}
+  .inv-totals .trow{display:flex;justify-content:space-between;padding:3px 0}
+  .inv-totals .grand{font-weight:800;font-size:17px;border-top:2px solid var(--ink);padding-top:6px}
+  .inv-foot{margin-top:22px;color:var(--muted);font-size:13px}
+  .watermark{text-align:center;color:#9aa8b8;font-size:12px;margin-top:26px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .notice{background:#e7f6ee;border:1px solid #bfe6d2;color:#0b5a3c;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+  .fine{color:var(--muted);font-size:13px;margin-top:26px;text-align:center}
+  .fine a{color:var(--green-dark)}
+  @media(max-width:560px){
+    .items-head{display:none}
+    .item{grid-template-columns:1fr 64px 84px 30px}
+    .item .amt{display:none}
+    .inv-top{flex-direction:column}
+    .inv-title,.inv-num{text-align:left}
+  }
+  @media print{
+    body{background:#fff}
+    header,.hero,.tabs,.grid>.card,.actions,.fine,.notice,.no-print{display:none !important}
+    main{padding:0;max-width:none}
+    .preview-wrap{border:0;border-radius:0}
+    .invoice{padding:0}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="head">
+    <div class="logo">Invoice<span>Jet</span></div>
+    <div class="tag">Free invoice &amp; estimate maker — no signup</div>
+    <div class="spacer"></div>
+    <span class="pill" id="planPill">FREE PLAN</span>
+    <button class="btn btn-gold btn-sm" id="goProBtn" type="button">Go Pro — $12 once</button>
+  </div>
+</header>
+<main>
+  <div class="hero">
+    <h1>Send a professional invoice in minutes.</h1>
+    <p>Fill in the form, watch the invoice build itself, then download or print it as a PDF. Free, no account, no signup — your details never leave your device.</p>
+  </div>
+
+  <div id="proBanner" class="notice" style="display:none">🎉 <b>InvoiceJet Pro is active on this device.</b> Logo, custom color, unlimited saved clients and no watermark are unlocked.</div>
+
+  <div class="tabs">
+    <button class="tab active" id="tabInvoice" type="button">🧾 Invoice</button>
+    <button class="tab" id="tabEstimate" type="button">📋 Estimate</button>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Your business</h2>
+        <label>Business name</label>
+        <input id="bizName" placeholder="e.g. MC Design &amp; Freelancing">
+        <div class="row">
+          <div><label>Email</label><input id="bizEmail" type="email" placeholder="you@business.com"></div>
+          <div><label>Phone</label><input id="bizPhone" placeholder="(555) 123-4567"></div>
+        </div>
+        <label>Address</label>
+        <input id="bizAddr" placeholder="Street, City, State ZIP">
+        <div id="logoBox">
+          <label>Logo <span class="badge-pro">PRO</span></label>
+          <input id="logoInput" type="file" accept="image/*">
+          <div id="logoState" class="fine" style="text-align:left;margin-top:6px"></div>
+        </div>
+        <div id="colorBox">
+          <label>Invoice accent color <span class="badge-pro">PRO</span></label>
+          <input id="accentColor" type="color" value="#0f2540" style="height:42px;padding:4px">
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2>Bill to</h2>
+        <label>Client name</label>
+        <input id="clientName" placeholder="Client or company name">
+        <div class="row">
+          <div><label>Client email</label><input id="clientEmail" type="email" placeholder="client@email.com"></div>
+          <div><label>Client phone</label><input id="clientPhone" placeholder="Optional"></div>
+        </div>
+        <label>Client address</label>
+        <input id="clientAddr" placeholder="Street, City, State ZIP">
+        <button class="btn btn-ghost btn-sm btn-block" id="saveClientBtn" type="button">Save this client</button>
+        <div class="saved-clients" id="savedClients"></div>
+        <div id="clientLimitNote" class="pro-note" style="display:none">Free plan saves up to 3 clients. <b>Pro saves unlimited clients.</b></div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2>Details</h2>
+        <div class="row">
+          <div><label id="docNumLabel">Invoice #</label><input id="docNum"></div>
+          <div><label>Date</label><input id="docDate" type="date"></div>
+        </div>
+        <div class="row" id="dueRow">
+          <div><label>Due date</label><input id="dueDate" type="date"></div>
+          <div><label>Currency</label>
+            <select id="currency">
+              <option value="USD">USD $</option><option value="EUR">EUR €</option>
+              <option value="GBP">GBP £</option><option value="CAD">CAD $</option>
+              <option value="AUD">AUD $</option>
+            </select>
+          </div>
+        </div>
+        <label>Payment terms / notes</label>
+        <textarea id="notes" placeholder="e.g. Payment due within 14 days. Pay via Stripe link, bank transfer or cash. Thank you for your business!"></textarea>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Line items</h2>
+        <label style="margin-top:0">Start from a template</label>
+        <div class="presets" id="presets"></div>
+        <div style="height:12px"></div>
+        <div class="items-head"><span>Description</span><span>Qty</span><span>Rate</span><span>Amount</span><span></span></div>
+        <div id="items"></div>
+        <button class="btn btn-ghost btn-sm" id="addItemBtn" type="button">+ Add line item</button>
+        <div class="totals">
+          <div class="trow"><span>Subtotal</span><span id="subTotal">$0.00</span></div>
+          <div class="trow"><label style="margin:0">Tax % <input id="taxRate" type="number" min="0" max="100" step="0.1" value="0" style="width:70px;display:inline-block;padding:4px 6px"></label><span id="taxAmt">$0.00</span></div>
+          <div class="trow"><label style="margin:0">Discount $ <input id="discount" type="number" min="0" step="0.01" value="0" style="width:80px;display:inline-block;padding:4px 6px"></label><span id="discAmt">−$0.00</span></div>
+          <div class="trow grand"><span>Total due</span><span id="grandTotal">$0.00</span></div>
+        </div>
+        <div class="pro-note">Free includes unlimited invoices, live totals and PDF print. <b>Pro ($12 once)</b> adds your logo, custom color, unlimited saved clients and removes the InvoiceJet footer.</div>
+        <div class="actions">
+          <button class="btn btn-green" id="printBtn" type="button">⬇ Download / Print PDF</button>
+          <button class="btn btn-navy" id="emailBtn" type="button">✉ Email it to yourself</button>
+          <button class="btn btn-ghost" id="newDocBtn" type="button">New invoice</button>
+        </div>
+        <button class="btn btn-ghost btn-block" id="convertBtn" type="button" style="display:none">Convert this estimate to an invoice →</button>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2>Live preview</h2>
+        <div class="preview-wrap"><div class="invoice" id="invoicePreview"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="fine">InvoiceJet is a free tool by <a href="https://jaybaby8.gumroad.com/l/tigece" target="_blank" rel="noopener">MC Design &amp; Freelancing</a> — grab the free Forge Starter Kit for more business tools. Your invoice data stays in your browser; nothing is uploaded or stored on a server.</p>
+</main>
+
+<script>
+/* InvoiceJet — single-file app. All state in localStorage on the visitor's own device. */
+var PRO_CHECKOUT_URL = ""; /* Stripe $12 Pro payment link — wired in after Stripe setup */
+var LS = { data:"invoicejet.data.v1", clients:"invoicejet.clients.v1", pro:"invoicejet.pro.v1", sessions:"invoicejet.sessions.v1", counter:"invoicejet.counter.v1" };
+var PRESETS = {
+  "Tattoo artist":[["Custom tattoo session (3 hrs)",3,120],["Tattoo design & stencil",1,60],["Aftercare kit",1,15]],
+  "Cleaner":[["Deep clean — 3 bed home",1,180],["Kitchen & bathrooms",1,60],["Inside fridge & oven",1,40]],
+  "Lawn care":[["Weekly mowing & edging",4,45],["Hedge trimming",1,75],["Leaf cleanup",1,90]],
+  "Handyman":[["Drywall repair",1,150],["Faucet replacement (labor)",2,65],["Materials",1,85]],
+  "Coach":[["1:1 coaching session (60 min)",4,100],["Program workbook (PDF)",1,49]],
+  "Photographer":[["Portrait session (1 hr)",1,250],["Edited photos (20)",1,150],["Online gallery",1,25]],
+  "Designer":[["Logo design",1,350],["Business card design",1,120],["Social media kit (5 graphics)",1,200]],
+  "Tutor":[["Math tutoring (per hour)",6,40],["Study materials",1,25]]
+};
+var state = { mode:"invoice", items:[], pro:false };
+function $(id){ return document.getElementById(id); }
+function cents(n){ return Math.round((parseFloat(n)||0)*100); }
+function fmt(c, cur){
+  cur = cur || $("currency").value || "USD";
+  try{ return new Intl.NumberFormat("en-US",{style:"currency",currency:cur}).format(c/100); }
+  catch(e){ return "$"+(c/100).toFixed(2); }
+}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function todayISO(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function nextDocNum(){
+  var n = parseInt(localStorage.getItem(LS.counter)||"0",10)+1;
+  localStorage.setItem(LS.counter, String(n));
+  return (state.mode==="invoice"?"INV":"EST")+"-"+new Date().getFullYear()+"-"+String(n).padStart(4,"0");
+}
+function isPro(){ return localStorage.getItem(LS.pro)==="1"; }
+function checkProReturn(){
+  var q = new URLSearchParams(location.search);
+  if(q.get("pro")!=="1") return;
+  var sid = q.get("session_id")||"";
+  if(!/^cs_(live|test)_[A-Za-z0-9]{16,}$/.test(sid)) return; /* format check only — not server-verified */
+  var used = JSON.parse(localStorage.getItem(LS.sessions)||"[]");
+  if(used.indexOf(sid)===-1){ used.push(sid); localStorage.setItem(LS.sessions, JSON.stringify(used)); }
+  localStorage.setItem(LS.pro,"1");
+  history.replaceState(null,"",location.pathname);
+}
+function applyPro(){
+  state.pro = isPro();
+  $("planPill").textContent = state.pro ? "PRO ✓" : "FREE PLAN";
+  $("planPill").className = "pill"+(state.pro?" pro":"");
+  $("goProBtn").style.display = (state.pro || !PRO_CHECKOUT_URL) ? "none" : "";
+  $("proBanner").style.display = state.pro ? "" : "none";
+  $("logoBox").classList.toggle("locked", !state.pro);
+  $("colorBox").classList.toggle("locked", !state.pro);
+  $("logoInput").disabled = !state.pro;
+  $("accentColor").disabled = !state.pro;
+  if(!state.pro){ $("logoState").textContent = "Logo upload unlocks with Pro ($12 once)."; }
+  renderClients();
+}
+function totals(){
+  var sub=0; state.items.forEach(function(it){ sub += cents(it.qty)*cents(it.rate)/100; });
+  sub = Math.round(sub);
+  var tax = Math.round(sub*(parseFloat($("taxRate").value)||0)/100);
+  var disc = cents($("discount").value);
+  return { sub:sub, tax:tax, disc:disc, total: Math.max(0, sub+tax-disc) };
+}
+function renderItems(){
+  var box=$("items"); box.innerHTML="";
+  state.items.forEach(function(it,i){
+    var row=document.createElement("div"); row.className="item";
+    row.innerHTML =
+      '<input aria-label="Description" value="'+esc(it.desc)+'" data-i="'+i+'" data-f="desc" placeholder="What did you do?">'+
+      '<input aria-label="Quantity" type="number" min="0" step="0.5" value="'+it.qty+'" data-i="'+i+'" data-f="qty">'+
+      '<input aria-label="Rate" type="number" min="0" step="0.01" value="'+it.rate+'" data-i="'+i+'" data-f="rate">'+
+      '<span class="amt">'+fmt(cents(it.qty)*cents(it.rate)/100)+'</span>'+
+      '<button class="icon-btn" type="button" data-del="'+i+'" aria-label="Remove item">✕</button>';
+    box.appendChild(row);
+  });
+  box.querySelectorAll("input").forEach(function(inp){
+    inp.addEventListener("input", function(){
+      var it=state.items[+inp.dataset.i];
+      if(inp.dataset.f==="desc") it.desc=inp.value;
+      if(inp.dataset.f==="qty") it.qty=parseFloat(inp.value)||0;
+      if(inp.dataset.f==="rate") it.rate=parseFloat(inp.value)||0;
+      refresh(false);
+    });
+  });
+  box.querySelectorAll("[data-del]").forEach(function(b){
+    b.addEventListener("click", function(){ state.items.splice(+b.dataset.del,1); if(!state.items.length) addItem(); refresh(true); });
+  });
+}
+function addItem(desc,qty,rate){ state.items.push({desc:desc||"",qty:qty==null?1:qty,rate:rate==null?0:rate}); }
+function renderPresets(){
+  var box=$("presets"); box.innerHTML="";
+  Object.keys(PRESETS).forEach(function(name){
+    var b=document.createElement("button"); b.className="preset"; b.type="button"; b.textContent=name;
+    b.addEventListener("click", function(){
+      state.items = PRESETS[name].map(function(r){ return {desc:r[0],qty:r[1],rate:r[2]}; });
+      refresh(true);
+      document.getElementById("addItemBtn").scrollIntoView({behavior:"smooth",block:"center"});
+    });
+    box.appendChild(b);
+  });
+}
+function getClients(){ try{ return JSON.parse(localStorage.getItem(LS.clients)||"[]"); }catch(e){ return []; } }
+function renderClients(){
+  var box=$("savedClients"); box.innerHTML="";
+  var list=getClients();
+  list.forEach(function(c,i){
+    var chip=document.createElement("button"); chip.className="chip"; chip.type="button"; chip.textContent=c.name;
+    chip.addEventListener("click", function(){
+      $("clientName").value=c.name||""; $("clientEmail").value=c.email||"";
+      $("clientPhone").value=c.phone||""; $("clientAddr").value=c.addr||""; refresh(false);
+    });
+    box.appendChild(chip);
+  });
+  $("clientLimitNote").style.display = (!state.pro && list.length>=3) ? "" : "none";
+}
+function renderPreview(){
+  var t=totals();
+  var title = state.mode==="invoice" ? "INVOICE" : "ESTIMATE";
+  var accent = state.pro ? $("accentColor").value : "#0f2540";
+  var logo = state.pro ? (localStorage.getItem("invoicejet.logo")||"") : "";
+  var rows = state.items.map(function(it){
+    return "<tr><td>"+esc(it.desc||"—")+"</td><td class='r'>"+it.qty+"</td><td class='r'>"+fmt(cents(it.rate))+"</td><td class='r'>"+fmt(cents(it.qty)*cents(it.rate)/100)+"</td></tr>";
+  }).join("");
+  var due = state.mode==="invoice" ? "<div><b>Due date:</b> "+esc($("dueDate").value||"—")+"</div>" : "";
+  $("invoicePreview").innerHTML =
+    '<div class="inv-top"><div>'+
+      (logo?'<img class="inv-logo" src="'+logo+'" alt="Business logo">':"")+
+      '<div style="font-weight:800;font-size:17px">'+esc($("bizName").value||"Your Business")+'</div>'+
+      '<div style="color:#5b6b7f">'+esc($("bizEmail").value||"")+( $("bizEmail").value&&$("bizPhone").value?" · ":"")+esc($("bizPhone").value||"")+'</div>'+
+      '<div style="color:#5b6b7f">'+esc($("bizAddr").value||"")+'</div>'+
+    '</div><div><div class="inv-title" style="color:'+accent+'">'+title+'</div>'+
+    '<div class="inv-num">'+esc($("docNum").value||"")+'<br>'+esc($("docDate").value||"")+'</div></div></div>'+
+    '<div class="inv-parties"><div><h4>Bill to</h4><div style="font-weight:700">'+esc($("clientName").value||"—")+'</div>'+
+    '<div>'+esc($("clientEmail").value||"")+'</div><div>'+esc($("clientPhone").value||"")+'</div><div>'+esc($("clientAddr").value||"")+'</div></div>'+
+    '<div style="text-align:right">'+due+'</div></div>'+
+    '<table class="inv-table"><thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+    '<div class="inv-totals"><div class="trow"><span>Subtotal</span><span>'+fmt(t.sub)+'</span></div>'+
+    '<div class="trow"><span>Tax</span><span>'+fmt(t.tax)+'</span></div>'+
+    '<div class="trow"><span>Discount</span><span>−'+fmt(t.disc)+'</span></div>'+
+    '<div class="trow grand"><span>Total due</span><span>'+fmt(t.total)+'</span></div></div>'+
+    ($("notes").value?'<div class="inv-foot">'+esc($("notes").value).replace(/\n/g,"<br>")+'</div>':"")+
+    (state.pro?"":'<div class="watermark">Made free with InvoiceJet — invoicejet</div>');
+}
+function refresh(rebuildItems){
+  var t=totals();
+  $("subTotal").textContent=fmt(t.sub); $("taxAmt").textContent=fmt(t.tax);
+  $("discAmt").textContent="−"+fmt(t.disc); $("grandTotal").textContent=fmt(t.total);
+  if(rebuildItems) renderItems(); else {
+    document.querySelectorAll("#items .amt").forEach(function(el,i){
+      var it=state.items[i]; if(it) el.textContent=fmt(cents(it.qty)*cents(it.rate)/100);
+    });
+  }
+  renderPreview(); saveDraft();
+}
+function saveDraft(){
+  var d={mode:state.mode,bizName:$("bizName").value,bizEmail:$("bizEmail").value,bizPhone:$("bizPhone").value,
+    bizAddr:$("bizAddr").value,clientName:$("clientName").value,clientEmail:$("clientEmail").value,
+    clientPhone:$("clientPhone").value,clientAddr:$("clientAddr").value,docNum:$("docNum").value,
+    docDate:$("docDate").value,dueDate:$("dueDate").value,currency:$("currency").value,notes:$("notes").value,
+    taxRate:$("taxRate").value,discount:$("discount").value,items:state.items,accent:$("accentColor").value};
+  try{ localStorage.setItem(LS.data, JSON.stringify(d)); }catch(e){}
+}
+function loadDraft(){
+  try{ var d=JSON.parse(localStorage.getItem(LS.data)||"null"); if(!d) return false;
+    state.mode=d.mode||"invoice"; state.items=(d.items&&d.items.length)?d.items:[{desc:"",qty:1,rate:0}];
+    ["bizName","bizEmail","bizPhone","bizAddr","clientName","clientEmail","clientPhone","clientAddr","docNum","docDate","dueDate","currency","notes","taxRate","discount"].forEach(function(k){ if(d[k]!=null) $(k).value=d[k]; });
+    if(d.accent) $("accentColor").value=d.accent;
+    return true;
+  }catch(e){ return false; }
+}
+function setMode(m){
+  state.mode=m;
+  $("tabInvoice").classList.toggle("active", m==="invoice");
+  $("tabEstimate").classList.toggle("active", m==="estimate");
+  $("docNumLabel").textContent = m==="invoice" ? "Invoice #" : "Estimate #";
+  $("dueRow").style.display = m==="invoice" ? "" : "none";
+  $("convertBtn").style.display = m==="estimate" ? "" : "none";
+  $("newDocBtn").textContent = m==="invoice" ? "New invoice" : "New estimate";
+  if(!$("docNum").value || /^(INV|EST)-/.test($("docNum").value)){
+    var prefix = m==="invoice"?"INV":"EST";
+    var cur = $("docNum").value;
+    if(cur){ $("docNum").value = cur.replace(/^(INV|EST)-/, prefix+"-"); }
+  }
+  refresh(true);
+}
+function invoiceText(){
+  var t=totals();
+  var lines = state.items.map(function(it){ return "- "+it.desc+" — "+it.qty+" x "+fmt(cents(it.rate))+" = "+fmt(cents(it.qty)*cents(it.rate)/100); }).join("\n");
+  return (state.mode==="invoice"?"INVOICE ":"ESTIMATE ")+$("docNum").value+"\n"+
+    ($("bizName").value||"Your Business")+"\n\nBill to: "+($("clientName").value||"—")+"\n\n"+lines+
+    "\n\nSubtotal: "+fmt(t.sub)+"\nTax: "+fmt(t.tax)+"\nDiscount: -"+fmt(t.disc)+"\nTOTAL DUE: "+fmt(t.total)+
+    "\n\n"+($("notes").value||"")+"\n\nMade with InvoiceJet";
+}
+/* events */
+$("tabInvoice").addEventListener("click", function(){ setMode("invoice"); });
+$("tabEstimate").addEventListener("click", function(){ setMode("estimate"); });
+$("addItemBtn").addEventListener("click", function(){ addItem(); refresh(true); });
+$("printBtn").addEventListener("click", function(){ refresh(false); window.print(); });
+$("emailBtn").addEventListener("click", function(){
+  var to = $("clientEmail").value||"";
+  var subject = encodeURIComponent((state.mode==="invoice"?"Invoice ":"Estimate ")+$("docNum").value+" from "+($("bizName").value||"Your Business"));
+  location.href = "mailto:"+encodeURIComponent(to)+"?subject="+subject+"&body="+encodeURIComponent(invoiceText());
+});
+$("newDocBtn").addEventListener("click", function(){
+  $("docNum").value = nextDocNum();
+  state.items=[{desc:"",qty:1,rate:0}];
+  $("clientName").value=""; $("clientEmail").value=""; $("clientPhone").value=""; $("clientAddr").value="";
+  refresh(true);
+});
+$("convertBtn").addEventListener("click", function(){
+  setMode("invoice");
+  $("docNum").value = nextDocNum();
+  refresh(true);
+});
+$("saveClientBtn").addEventListener("click", function(){
+  var name=$("clientName").value.trim();
+  if(!name){ alert("Add a client name first."); return; }
+  var list=getClients();
+  if(!state.pro && list.length>=3 && !list.some(function(c){return c.name===name;})){
+    alert("Free plan saves up to 3 clients. Go Pro ($12 once) for unlimited saved clients.");
+    return;
+  }
+  list = list.filter(function(c){ return c.name!==name; });
+  list.push({name:name,email:$("clientEmail").value,phone:$("clientPhone").value,addr:$("clientAddr").value});
+  localStorage.setItem(LS.clients, JSON.stringify(list));
+  renderClients();
+});
+$("logoInput").addEventListener("change", function(){
+  if(!state.pro) return;
+  var f=this.files && this.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){ try{ localStorage.setItem("invoicejet.logo", r.result); }catch(e){}
+    $("logoState").textContent="Logo saved — it will show on your invoices."; refresh(false); };
+  r.readAsDataURL(f);
+});
+$("accentColor").addEventListener("input", function(){ refresh(false); });
+["bizName","bizEmail","bizPhone","bizAddr","clientName","clientEmail","clientPhone","clientAddr","docNum","docDate","dueDate","currency","notes","taxRate","discount"].forEach(function(id){
+  $(id).addEventListener("input", function(){ refresh(false); });
+  $(id).addEventListener("change", function(){ refresh(false); });
+});
+$("goProBtn").addEventListener("click", function(){
+  if(PRO_CHECKOUT_URL){ location.href = PRO_CHECKOUT_URL; }
+});
+/* init */
+checkProReturn();
+if(!loadDraft()){
+  state.items=[{desc:"",qty:1,rate:0}];
+  $("docDate").value=todayISO();
+  var due=new Date(); due.setDate(due.getDate()+14);
+  $("dueDate").value=due.getFullYear()+"-"+String(due.getMonth()+1).padStart(2,"0")+"-"+String(due.getDate()).padStart(2,"0");
+  $("docNum").value=nextDocNum();
+}
+renderPresets();
+applyPro();
+setMode(state.mode||"invoice");
+refresh(true);
+</script>
+</body>
+</html>
