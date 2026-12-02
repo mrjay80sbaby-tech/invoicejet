@@ -261,8 +261,10 @@ function checkProReturn(){
   localStorage.setItem(LS.pro,"1");
   history.replaceState(null,"",location.pathname);
 }
-/* Adsterra — Popunder 32565822, Social Bar 32565823, Native Banner 32565825.
-   Loads only for free users; Pro ($12) hides all ads. */
+/* Adsterra — Social Bar 32565823, Native Banner 32565825.
+   Loads only for free users; Pro ($12) hides all ads.
+   Popunder 32565822 REMOVED 2026-12-02 on Jay's call (fired an adult ad
+   and its overlay ate clicks on the New invoice button). */
 function loadAds(){
   if(isPro()) return;
   function inject(src, async){
@@ -272,7 +274,6 @@ function loadAds(){
     s.src=src;
     document.head.appendChild(s);
   }
-  inject("https://abscloud.org/1/d3495e1723e2c50f2f641baa27cbea0b", false);
   inject("https://bauval.org/14/8a0302688217f642fa160e68976366e9", false);
   inject("https://bauval.org/21/f0366bf12208ef82fd67e6a6e46543e2", true);
 }
